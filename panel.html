@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WURK AUTOMATION</title>
+
+    <!-- ===================== GLASSMORPHISM STYLE ===================== -->
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+      :root {
+        --blur: 18px;
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --text: #e9f1ff;
+        --accent: #00eaff;
+        --accent2: #ff3b72;
+        --success: #20ff88;
+        --warning: #ffc107;
+        --purple: #bf7bff;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #05070b, #0d1118, #05070b);
+        font-family: 'Inter', sans-serif;
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin-bottom: 14px;
+        color: var(--accent);
+        font-weight: 600;
+        text-shadow: 0 0 12px #00eaff55;
+      }
+
+      /* Panel utama */
+      .panel {
+        width: 100%;
+        max-width: 480px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(var(--blur));
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .status-bar {
+        height: 4px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--accent), var(--success));
+        animation: flow 2.5s linear infinite;
+      }
+      @keyframes flow {
+        from {
+          background-position: 0 0;
+        }
+        to {
+          background-position: 200% 0;
+        }
+      }
+
+      .input-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      /* ukuran kecil */
+      .input-row.small input,
+      .input-row.small button {
+        padding: 8px !important;
+        font-size: 11px !important;
+      }
+      .input-row.small button {
+        width: 70px;
+      }
+
+      /* Input */
+      input {
+        flex: 1;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        font-size: 13px;
+        color: var(--text);
+        backdrop-filter: blur(12px);
+      }
+      input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 10px #00eaff66;
+        outline: none;
+      }
+
+      /* Sembunyikan choose file */
+      #fileInput {
+        display: none;
+      }
+
+      /* Tombol umum */
+      button {
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.3px;
+        transition: 0.25s;
+        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.15);
+      }
+      button:hover {
+        filter: brightness(1.1);
+      }
+
+      .full-btn {
+        width: 100%;
+      }
+
+      /* === Tombol khusus === */
+
+      /* IMPORT JSON */
+      #import {
+        background: rgba(130, 130, 255, 0.35);
+        border: 1px solid rgba(130, 130, 255, 0.5);
+        color: white;
+        backdrop-filter: blur(12px);
+      }
+
+      /* VPN */
+      #toggleVpn {
+        background: rgba(255, 80, 80, 0.35);
+        border: 1px solid rgba(255, 100, 100, 0.45);
+        color: white;
+      }
+      #toggleVpn.running {
+        background: rgba(32, 255, 136, 0.35);
+        border-color: rgba(32, 255, 136, 0.6);
+        color: black;
+        box-shadow: 0 0 14px #20ff8866;
+      }
+
+      /* Save username */
+      #username {
+        background: rgba(0, 234, 255, 0.35);
+        color: black;
+      }
+
+      /* RT & Comment */
+      #manualRt {
+        background: rgba(255, 193, 7, 0.4);
+      }
+      #manualComment {
+        background: rgba(191, 123, 255, 0.4);
+        color: white;
+      }
+
+      /* Run job */
+      #runJob {
+        background: rgba(32, 255, 136, 0.35);
+        border: 1px solid rgba(32, 255, 136, 0.6);
+      }
+
+      /* START (dipindah ke atas log) */
+      #toggleRun {
+        background: rgba(0, 234, 255, 0.35);
+        border: 1px solid rgba(0, 234, 255, 0.5);
+        color: black;
+        width: 100%;
+      }
+      #toggleRun.running {
+        background: rgba(255, 59, 114, 0.35);
+        border-color: rgba(255, 59, 114, 0.6);
+        color: white;
+        box-shadow: 0 0 14px #ff3b7277;
+      }
+
+      /* === LOG === */
+      .log {
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 12px;
+        border-radius: 12px;
+        height: 300px;
+        overflow-y: auto;
+        font-size: 12px;
+        line-height: 1.4;
+        white-space: pre-line; /* RAPI TURUN KE BAWAH */
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .log::-webkit-scrollbar {
+        width: 6px;
+      }
+      .log::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 10px;
+      }
+
+      .footer {
+        margin-top: 10px;
+        font-size: 11px;
+        color: #9a9;
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+      }
+
+      /* WITHDRAW BUTTON */
+      #withdrawBtn {
+        background: rgba(255, 80, 140, 0.35);
+        border: 1px solid rgba(255, 80, 140, 0.55);
+        color: white;
+        width: 100%;
+        backdrop-filter: blur(12px);
+      }
+
+      #withdrawBtn:hover {
+        filter: brightness(1.2);
+      }
+    </style>
+  </head>
+
+  <!-- ===================== BODY ===================== -->
+  <body>
+    <h1>⚡ WURK AUTOMATION</h1>
+
+    <div class="panel">
+      <div class="status-bar" id="statusBar"></div>
+
+      <!-- Import JSON -->
+      <div class="input-row">
+        <button id="import" class="full-btn">IMPORT JSON</button>
+        <input type="file" id="fileInput" accept=".json" />
+      </div>
+
+      <!-- Username -->
+      <div class="input-row small">
+        <input id="twitterUser" type="text" placeholder="Enter your Twitter username..." />
+        <button id="username">SAVE</button>
+      </div>
+
+      <!-- Retweet -->
+      <div class="input-row small">
+        <input id="manualUrl" type="text" placeholder="Paste tweet URL to retweet..." />
+        <button id="manualRt">RT</button>
+      </div>
+
+      <!-- Comment -->
+      <div class="input-row small">
+        <input id="commentUrl" type="text" placeholder="Paste tweet URL..." />
+      </div>
+      <div class="input-row small">
+        <input id="commentText" type="text" placeholder="Enter comment text..." />
+        <button id="manualComment">SEND</button>
+      </div>
+
+      <!-- Manual job -->
+      <div class="input-row small">
+        <input id="jobIdInput" type="text" placeholder="Enter Job ID..." />
+        <button id="runJob">RUN</button>
+      </div>
+      <!-- START BUTTON (pindah ke sini) -->
+      <!-- WITHDRAW -->
+      <button id="withdrawBtn" class="full-btn">WITHDRAW</button>
+      <!-- VPN -->
+      <div class="input-row">
+        <button id="toggleVpn" class="full-btn">VPN OFF</button>
+      </div>
+      <!-- START BUTTON (pindah ke sini) -->
+      <button id="toggleRun" class="full-btn">START</button>
+
+      <!-- LOG -->
+      <div class="log" id="log"></div>
+    </div>
+
+    <div class="footer">© 2025 WURK OPS — Zone Labs</div>
+
+    <script type="module" src="panel.js"></script>
+    <script src="putter.js"></script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Wurk Auto Captcha Panel",
+  "version": "1.0",
+  "description": "Ambil job repost & jalankan captcha otomatis di panel kanan (domain: wurk.fun).",
+  "permissions": ["tabs", "scripting", "cookies", "storage", "activeTab", "sidePanel"],
+  "host_permissions": [
+    "https://wurk.fun/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://api.puter.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["puter.js"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "Wurk Captcha"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://wurk.fun/*"],
+      "js": ["content.js"]
+    }
+  ]
+}

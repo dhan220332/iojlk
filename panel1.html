@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>WURK AUTOMATION</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+      :root {
+        --bg: #010409;
+        --card: #0b1220;
+        --accent: #00eaff;
+        --accent2: #ff206e;
+        --text: #d0faff;
+        --running: linear-gradient(90deg, #00ff88, #00eaff);
+        --error: linear-gradient(90deg, #ff003c, #ff7300);
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: 'Share Tech Mono', monospace;
+        background: radial-gradient(circle at 20% 20%, #031025, #000);
+        color: var(--text);
+        margin: 0;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: auto; /* biar bisa scroll penuh */
+        min-height: 100vh;
+        overflow-y: auto;
+        position: relative;
+      }
+
+      /* --- animated scanline overlay --- */
+      body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+          rgba(0, 255, 255, 0.03) 0px,
+          rgba(0, 255, 255, 0.03) 2px,
+          transparent 2px,
+          transparent 4px
+        );
+        animation: scan 4s linear infinite;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+        z-index: 0;
+      }
+      @keyframes scan {
+        0% {
+          background-position: 0 0;
+        }
+        100% {
+          background-position: 0 100px;
+        }
+      }
+
+      h1 {
+        font-size: 18px;
+        letter-spacing: 1.5px;
+        color: var(--accent);
+        text-shadow: 0 0 20px #00eaff99, 0 0 40px #00eaff55;
+        margin-bottom: 14px;
+        z-index: 2;
+      }
+
+      .panel {
+        position: relative;
+        background: linear-gradient(145deg, #0c1628 0%, #050b14 100%);
+        border: 1px solid #00eaff33;
+        border-radius: 14px;
+        padding: 18px;
+        width: 100%;
+        max-width: 480px;
+        box-shadow: 0 0 25px #00eaff20;
+        overflow: visible; /* agar isi bisa ikut scroll */
+        z-index: 1;
+
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* rotating border glow animation */
+      .panel::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: conic-gradient(from 0deg, transparent, #00eaff44, transparent 30%);
+        animation: rotate 6s linear infinite;
+      }
+      @keyframes rotate {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .status-bar {
+        height: 4px;
+        background: linear-gradient(90deg, #00eaff, #00ff88);
+        box-shadow: 0 0 12px #00eaff77;
+        margin-bottom: 10px;
+        border-radius: 4px;
+        animation: flow 2s linear infinite;
+        flex-shrink: 0;
+      }
+      @keyframes flow {
+        0% {
+          background-position: 0 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+
+      .input-row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 2;
+        flex-wrap: wrap;
+      }
+
+      input {
+        flex: 1;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid #00eaff33;
+        background: #050a16;
+        color: #d0faff;
+        font-size: 12px;
+        min-width: 140px;
+      }
+      input:focus {
+        outline: none;
+        border-color: #00eaff;
+        box-shadow: 0 0 6px #00eaff55;
+      }
+
+      button {
+        border: none;
+        border-radius: 6px;
+        padding: 7px 12px;
+        font-weight: bold;
+        font-size: 12px;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        transition: 0.25s;
+        position: relative;
+        z-index: 2;
+        flex-shrink: 0;
+      }
+
+      button:hover {
+        filter: brightness(1.2);
+      }
+
+      #toggleRun {
+        background: var(--accent);
+        color: #001;
+        box-shadow: 0 0 10px #00eaff55;
+        animation: pulse 2.8s ease-in-out infinite;
+      }
+      #toggleRun.running {
+        background: var(--accent2);
+        color: #fff;
+        box-shadow: 0 0 14px #ff206e77;
+        animation: pulseRed 2.8s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 6px #00eaff55;
+        }
+        50% {
+          box-shadow: 0 0 14px #00eaffaa;
+        }
+      }
+      @keyframes pulseRed {
+        0%,
+        100% {
+          box-shadow: 0 0 6px #ff206e55;
+        }
+        50% {
+          box-shadow: 0 0 14px #ff206eaa;
+        }
+      }
+
+      #manualRt {
+        background: #ffc107;
+        color: #000;
+      }
+      #manualComment {
+        background: #8a2be2;
+        color: #fff;
+      }
+      #runJob {
+        background: #00ff88;
+        color: #001;
+      }
+      #username,
+      #saveKey {
+        background: #00eaff;
+        color: #001;
+      }
+      #import {
+        background: #5b5bff;
+        color: #fff;
+      }
+
+      .log {
+        background: #010915;
+        border: 1px solid #00eaff33;
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 12px;
+        height: 320px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        line-height: 1.4;
+        margin-top: 10px;
+        color: #bffcff;
+        box-shadow: inset 0 0 10px #00eaff22;
+        font-family: 'Share Tech Mono', monospace;
+        z-index: 2;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        z-index: 2;
+        position: relative;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .footer {
+        text-align: center;
+        font-size: 10px;
+        color: #666;
+        margin-top: 12px;
+        letter-spacing: 1px;
+        z-index: 2;
+        position: relative;
+      }
+
+      input[type='file'] {
+        display: none;
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #00eaff44;
+        border-radius: 6px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #00eaff88;
+      }
+
+      /* ✅ scrollable layout di layar kecil */
+      @media (max-height: 600px) {
+        body {
+          overflow-y: scroll;
+        }
+        .log {
+          height: 240px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>⚡ WURK AUTOMATION</h1>
+    <div class="panel">
+      <div class="status-bar" id="statusBar"></div>
+
+      <div class="input-row">
+        <button id="import" style="flex: 1">IMPORT JSON</button>
+        <input type="file" id="fileInput" accept=".json" />
+      </div>
+
+      <div class="input-row">
+        <input id="twitterUser" type="text" placeholder="Enter your Twitter username..." />
+        <button id="username">SAVE</button>
+      </div>
+
+      <div class="input-row">
+        <input id="manualUrl" type="text" placeholder="Paste tweet URL to retweet..." />
+        <button id="manualRt">RETWEET</button>
+      </div>
+
+      <div class="input-row">
+        <input id="commentUrl" type="text" placeholder="Paste tweet URL to comment..." />
+      </div>
+      <div class="input-row">
+        <input id="commentText" type="text" placeholder="Enter comment text..." />
+        <button id="manualComment">COMMENT</button>
+      </div>
+
+      <div class="input-row">
+        <input id="jobIdInput" type="text" placeholder="Enter Job ID..." />
+        <button id="runJob">RUN JOB</button>
+      </div>
+
+      <div class="log" id="log"></div>
+
+      <div class="buttons">
+        <button id="toggleRun">START</button>
+      </div>
+    </div>
+
+    <div class="footer">© 2025 WURK OPS — Zone Labs</div>
+
+    <script type="module" src="panel.js"></script>
+
+    <script src="putter.js"></script>
+  </body>
+</html>
